@@ -76,6 +76,7 @@ mod list_account_origin;
 mod log_buffer;
 mod log_delivery;
 mod mcp;
+#[allow(dead_code)]
 mod metadata_gateway_url;
 mod metrics_setup;
 mod middleware;
@@ -158,8 +159,8 @@ use scryer_infrastructure_library::media::{
     libraries::{renamer::FileSystemLibraryRenamer, scanner::FileSystemLibraryScanner},
     overlays::{EpisodeMasterEngine, OverlayEngine, PosterOverlayStore},
 };
-use scryer_infrastructure_metadata::metadata::gateway::client::{
-    MetadataGatewayClient, SmgEnrollmentConfig,
+use scryer_infrastructure_metadata::metadata::direct::{
+    DirectMetadataConfig, DirectMetadataGateway,
 };
 use scryer_infrastructure_runtime::{
     DatastoreAssembly, DatastoreConfig, DatastoreCustomizationStore, DatastoreEngine,
@@ -187,6 +188,7 @@ use backup_routes::{
 };
 use base_path::BasePath;
 use indexer_search_routes::download_indexer_search_artifacts_handler;
+#[allow(unused_imports)]
 use metadata_gateway_url::MetadataGatewayUrl;
 use middleware::{
     AuthState, AuthlessAccessAllowlist, AuthlessAccessGuardState, AuthlessAccessPolicy,
@@ -636,6 +638,7 @@ enum VersionLifecycle {
     Upgraded { previous: String },
 }
 
+#[allow(dead_code)]
 fn log_smg_version_incompatibility(
     incompat: &scryer_infrastructure_metadata::metadata::enrollment::VersionIncompatible,
 ) {
@@ -1800,7 +1803,6 @@ async fn bootstrap_application(
         title_images_for_route.clone(),
         &data_dir,
     ));
-    let metadata_gateway_url = MetadataGatewayUrl::from_env();
     let smg_registration_secret = SMG_REGISTRATION_SECRET
         .map(String::from)
         .or_else(|| std::env::var("SCRYER_SMG_REGISTRATION_SECRET").ok())
@@ -1835,12 +1837,16 @@ async fn bootstrap_application(
         &session_master_key,
     )?;
 
-    let metadata_gateway = Arc::new(datastore.metadata_gateway_client(
-        metadata_gateway_url.as_str().to_string(),
-        SmgEnrollmentConfig {
-            registration_secret: smg_registration_secret,
-        },
-    ));
+    let direct_metadata_config = DirectMetadataConfig::from_env(&data_dir).map_err(|error| {
+        tracing::error!(%error, "direct metadata gateway configuration failed");
+        error
+    })?;
+    let metadata_gateway: Arc<dyn scryer_application::MetadataGateway> =
+        Arc::new(DirectMetadataGateway::new(direct_metadata_config).map_err(|error| {
+            tracing::error!(%error, "failed to initialize direct metadata gateway");
+            error
+        })?);
+    tracing::info!("initialized direct-only metadata gateway (TMDB v3 + TVDB v4 + Fribb anime-lists)");
     let library_scanner = Arc::new(FileSystemLibraryScanner::new());
     let library_renamer = Arc::new(FileSystemLibraryRenamer::new());
 
@@ -1849,60 +1855,6 @@ async fn bootstrap_application(
         tokio::sync::mpsc::channel(64);
     let tracked_download_snapshot_ingest =
         TrackedDownloadSnapshotIngestHandle::new(tracked_download_snapshot_tx);
-
-    // Warm up SMG enrollment so the mTLS client is ready before the first real
-    // metadata query, and check for version incompatibility.
-    let metadata_gateway_for_warmup = metadata_gateway.clone();
-    let metadata_shutdown = restore_coordinator.shutdown_workers.clone();
-    restore_coordinator.spawn_worker(async move {
-        if let Some(incompat) = metadata_gateway_for_warmup.warm_enrollment().await {
-            log_smg_version_incompatibility(&incompat);
-        }
-        if !metadata_gateway_for_warmup.compatibility_polling_enabled() {
-            return;
-        }
-
-        let phase = loop {
-            match metadata_gateway_for_warmup
-                .version_compatibility_poll_phase()
-                .await
-            {
-                Ok(phase) => break phase,
-                Err(error) => {
-                    tracing::warn!(
-                        error = %error,
-                        "failed to derive SMG version compatibility poll phase"
-                    );
-                    tokio::select! {
-                        _ = metadata_shutdown.cancelled() => return,
-                        _ = tokio::time::sleep(std::time::Duration::from_mins(15)) => {},
-                    }
-                }
-            }
-        };
-
-        let mut minimum_delay = MetadataGatewayClient::version_compatibility_startup_guard();
-        loop {
-            let delay =
-                MetadataGatewayClient::next_version_compatibility_poll_delay(phase, minimum_delay);
-            minimum_delay = std::time::Duration::from_secs(0);
-            tokio::select! {
-                _ = metadata_shutdown.cancelled() => return,
-                _ = tokio::time::sleep(delay) => {},
-            }
-
-            match metadata_gateway_for_warmup
-                .refresh_version_compatibility(true)
-                .await
-            {
-                Ok(Some(incompat)) => log_smg_version_incompatibility(&incompat),
-                Ok(None) => {}
-                Err(error) => {
-                    tracing::warn!(error = %error, "SMG version compatibility refresh failed");
-                }
-            }
-        }
-    });
 
     let notif_provider = scryer_plugins::DynamicNotificationPluginProvider::new(
         scryer_plugins::build_notification_plugin_provider_from_runtime_plugins(
@@ -1943,16 +1895,10 @@ async fn bootstrap_application(
         )
         .with_transcoding_disabled_by_environment(transcoding_disabled)
         .with_download_client_category_snapshot_store(download_client_category_snapshot_store)
-        .with_smg_registration_secret(
-            SMG_REGISTRATION_SECRET
-                .map(String::from)
-                .or_else(|| std::env::var("SCRYER_SMG_REGISTRATION_SECRET").ok())
-                .filter(|value| !value.is_empty()),
-        )
-        .with_smg_gateway_url(Some(metadata_gateway_url.into_string()))
+        .with_smg_registration_secret(None)
+        .with_smg_gateway_url(None)
         .with_list_account_auth_gateway(Arc::new(
-            scryer_infrastructure_metadata::metadata::gateway::client::HttpListAccountAuthGateway::new_with_client_identifier(
-                metadata_gateway.clone(),
+            scryer_infrastructure_metadata::metadata::gateway::client::HttpListAccountAuthGateway::new_direct_only(
                 plex_client_identifier,
             )
             .map_err(|error| error.to_string())?,

@@ -340,7 +340,7 @@ pub(crate) fn service_setting_seeds() -> &'static [ServiceSettingSeed] {
             scope: SETTINGS_SCOPE_SYSTEM,
             key_name: scryer_application::DISCOVERY_PERSONALIZED_ENABLED_KEY,
             data_type: "boolean",
-            default_value_json: "true",
+            default_value_json: "false",
             is_sensitive: false,
         },
         // Instance-wide opt in for asking srrdb.com to recover obfuscated
@@ -3328,7 +3328,7 @@ mod tests {
             seed.scope == SETTINGS_SCOPE_SYSTEM
                 && seed.key_name == scryer_application::DISCOVERY_PERSONALIZED_ENABLED_KEY
                 && seed.data_type == "boolean"
-                && seed.default_value_json == "true"
+                && seed.default_value_json == "false"
                 && !seed.is_sensitive
         }));
     }

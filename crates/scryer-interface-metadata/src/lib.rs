@@ -54,10 +54,17 @@ fn from_metadata_search_item(
     app: &AppUseCase,
     item: scryer_application::RichMetadataSearchItem,
 ) -> MetadataSearchItemPayload {
+    let tmdb_id = item
+        .external_ids
+        .iter()
+        .find(|external_id| external_id.source.eq_ignore_ascii_case("tmdb"))
+        .and_then(|external_id| external_id.value.parse().ok());
     let owner_id = item
         .smg_id
         .map(|id| id.to_string())
-        .unwrap_or_else(|| item.tvdb_id.to_string());
+        .or_else(|| (!item.tvdb_id.trim().is_empty()).then(|| item.tvdb_id.clone()))
+        .or_else(|| tmdb_id.map(|id: i64| format!("tmdb-{id}")))
+        .unwrap_or_default();
     let poster_url = item
         .poster_url
         .as_deref()
@@ -75,11 +82,7 @@ fn from_metadata_search_item(
     MetadataSearchItemPayload {
         tvdb_id: item.tvdb_id,
         smg_id: item.smg_id,
-        tmdb_id: item
-            .external_ids
-            .iter()
-            .find(|external_id| external_id.source.eq_ignore_ascii_case("tmdb"))
-            .and_then(|external_id| external_id.value.parse().ok()),
+        tmdb_id,
         primary_source: item.primary_source,
         external_ids: item
             .external_ids

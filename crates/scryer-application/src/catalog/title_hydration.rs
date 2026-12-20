@@ -264,6 +264,14 @@ pub(crate) async fn run_movie_smg_identity_backfill_phase(
     token: &tokio_util::sync::CancellationToken,
     schedule: &mut MovieSmgIdentityBackfillSchedule,
 ) -> bool {
+    if !app
+        .services
+        .library
+        .metadata_gateway
+        .supports_smg_identity_backfill()
+    {
+        return true;
+    }
     let now = app.runtime.environment.now();
     if !schedule.is_due(now) {
         return true;

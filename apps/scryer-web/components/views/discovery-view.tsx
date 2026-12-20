@@ -24,7 +24,6 @@ import {
   X,
 } from "lucide-react";
 import { useTranslate } from "@/lib/context/translate-context";
-import { useInstanceFeatures } from "@/lib/context/instance-features-context";
 import { HorizontalRail } from "@/components/common/horizontal-scroll-fade";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -1501,7 +1500,6 @@ export function DiscoveryView({
   onAction,
 }: DiscoveryViewProps) {
   const t = useTranslate();
-  const { personalizedDiscoveryEnabled } = useInstanceFeatures();
   const { ids: visibleFacetIds, hidden: hiddenFacets } = useFacets();
   const itemFacet = useDiscoveryItemFacet();
   const manageableFacetSet = React.useMemo(
@@ -1983,12 +1981,6 @@ export function DiscoveryView({
             </Button>
           </div>
         ) : null}
-
-        {personalizedDiscoveryEnabled ? null : (
-          <p className="mb-5 text-sm text-muted-foreground">
-            {t("discovery.personalizedDisabled")}
-          </p>
-        )}
 
         {sectionGrid ? (
           <DiscoverySectionGrid

@@ -546,9 +546,10 @@ export function AddToCatalogDialog({
     facet !== "MOVIE" && draft.monitorType === "ADVANCED";
   const advancedTvdbId = resultTvdbId(result);
   const advancedSmgId = result.smgId ?? null;
+  const advancedTmdbId = result.tmdbId ?? null;
   const advancedBlocksSubmit =
     advancedSelected &&
-    ((!advancedTvdbId && !advancedSmgId) ||
+    ((!advancedTvdbId && !advancedSmgId && !advancedTmdbId) ||
       monitorSelectionLoading ||
       isMonitorSelectionEmpty(draft.monitorSelection));
 
@@ -939,6 +940,7 @@ export function AddToCatalogDialog({
               facet={facet}
               smgId={advancedSmgId}
               tvdbId={advancedTvdbId}
+              tmdbId={advancedTmdbId}
               value={draft.monitorSelection ?? EMPTY_MONITOR_SELECTION}
               onChange={(monitorSelection) => update({ monitorSelection })}
               onLoadingChange={setMonitorSelectionLoading}

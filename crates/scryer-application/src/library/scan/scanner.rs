@@ -972,6 +972,16 @@ pub struct EpisodeMetadata {
 
 #[async_trait]
 pub trait MetadataGateway: Send + Sync {
+    /// Whether this gateway supports uploading library context for SMG personalized discovery.
+    fn supports_personalized_discovery(&self) -> bool {
+        true
+    }
+
+    /// Whether this gateway issues canonical SMG title IDs that warrant movie identity backfill.
+    fn supports_smg_identity_backfill(&self) -> bool {
+        true
+    }
+
     async fn canonical_tag_vocabulary(
         &self,
         _known_version: Option<&str>,

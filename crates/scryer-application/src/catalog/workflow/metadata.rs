@@ -1131,6 +1131,7 @@ impl AppUseCase {
         title_id: &str,
         target_tvdb_id: Option<&str>,
         target_smg_id: Option<i64>,
+        target_tmdb_id: Option<i64>,
     ) -> AppResult<FixTitleMatchResult> {
         let target_tvdb_id = target_tvdb_id
             .map(str::trim)
@@ -1168,17 +1169,23 @@ impl AppUseCase {
                 if target_smg_id.is_some_and(|id| id <= 0) {
                     return Err(AppError::validation_refused(crate::error_reasons::catalog::SMG_ID_OUT_OF_RANGE, "smg id must be positive"));
                 }
+                if target_tmdb_id.is_some_and(|id| id <= 0) {
+                    return Err(AppError::validation_refused(crate::error_reasons::catalog::TMDB_ID_OUT_OF_RANGE, "tmdb id must be positive"));
+                }
                 let requested_ref = MovieTitleRef {
                     smg_id: target_smg_id,
                     tvdb_id: target_tvdb_numeric,
-                    tmdb_id: None,
+                    tmdb_id: target_tmdb_id,
                     imdb_id: None,
                 };
-                if requested_ref.smg_id.is_none() && requested_ref.tvdb_id.is_none() {
+                if requested_ref.smg_id.is_none()
+                    && requested_ref.tvdb_id.is_none()
+                    && requested_ref.tmdb_id.is_none()
+                {
                     return Err(AppError::validation_refused(crate::error_reasons::catalog::TITLE_IDENTITY_REQUIRED, "a title identity is required"));
                 }
 
-                if requested_ref.smg_id.is_none() {
+                if requested_ref.smg_id.is_none() && requested_ref.tmdb_id.is_none() {
                     (
                         vec![ExternalId::with_kind(
                             "tvdb",
@@ -1210,7 +1217,7 @@ impl AppUseCase {
                     let resolved_ref = MovieTitleRef {
                         smg_id: movie.smg_id.or(requested_ref.smg_id),
                         tvdb_id: movie.tvdb_id.or(requested_ref.tvdb_id),
-                        tmdb_id: movie.tmdb_id,
+                        tmdb_id: movie.tmdb_id.or(requested_ref.tmdb_id),
                         imdb_id: crate::normalize::normalize_imdb_id(&movie.imdb_id),
                     };
                     let mut identity_ids = Vec::new();
@@ -1247,26 +1254,35 @@ impl AppUseCase {
                     (identity_ids, Some(resolved_ref))
                 }
             }
-            MediaFacet::Series | MediaFacet::Anime => match (target_tvdb_id, target_smg_id) {
-                // A TVDB id keeps the rematch exactly as it always was.
-                (Some(tvdb_id), _) => (
-                    vec![ExternalId::with_kind("tvdb", "series", tvdb_id.to_string())],
-                    None,
-                ),
-                // A series with no TVDB id (TMDB-primary) is named by SMG's
-                // title id; hydration fetches it by that id and fills in the
-                // provider ids SMG holds for it.
-                (None, Some(smg_id)) if smg_id > 0 => (
-                    vec![ExternalId::with_kind("smg", "title", smg_id.to_string())],
-                    None,
-                ),
-                (None, Some(_)) => {
-                    return Err(AppError::validation_refused(crate::error_reasons::catalog::SMG_ID_OUT_OF_RANGE, "smg id must be positive"));
+            MediaFacet::Series | MediaFacet::Anime => {
+                match (target_tvdb_id, target_smg_id, target_tmdb_id) {
+                    // A TVDB id keeps the rematch exactly as it always was.
+                    (Some(tvdb_id), _, _) => (
+                        vec![ExternalId::with_kind("tvdb", "series", tvdb_id.to_string())],
+                        None,
+                    ),
+                    // A series with no TVDB id (TMDB-primary) is named by SMG's
+                    // title id; hydration fetches it by that id and fills in the
+                    // provider ids SMG holds for it.
+                    (None, Some(smg_id), _) if smg_id > 0 => (
+                        vec![ExternalId::with_kind("smg", "title", smg_id.to_string())],
+                        None,
+                    ),
+                    (None, Some(_), _) => {
+                        return Err(AppError::validation_refused(crate::error_reasons::catalog::SMG_ID_OUT_OF_RANGE, "smg id must be positive"));
+                    }
+                    (None, None, Some(tmdb_id)) if tmdb_id > 0 => (
+                        vec![ExternalId::with_kind("tmdb", "series", tmdb_id.to_string())],
+                        None,
+                    ),
+                    (None, None, Some(_)) => {
+                        return Err(AppError::validation_refused(crate::error_reasons::catalog::TMDB_ID_OUT_OF_RANGE, "tmdb id must be positive"));
+                    }
+                    (None, None, None) => {
+                        return Err(AppError::validation_refused(crate::error_reasons::catalog::TITLE_IDENTITY_REQUIRED, "a title identity is required"));
+                    }
                 }
-                (None, None) => {
-                    return Err(AppError::validation_refused(crate::error_reasons::catalog::TITLE_IDENTITY_REQUIRED, "a title identity is required"));
-                }
-            },
+            }
         };
 
         for identity_id in &replacement_identity_ids {

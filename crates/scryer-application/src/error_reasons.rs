@@ -745,6 +745,8 @@ pub mod catalog {
     pub const TVDB_ID_INVALID: &str = "CATALOG_TVDB_ID_INVALID";
     /// Smg id must be positive.
     pub const SMG_ID_OUT_OF_RANGE: &str = "CATALOG_SMG_ID_OUT_OF_RANGE";
+    /// Tmdb id must be positive.
+    pub const TMDB_ID_OUT_OF_RANGE: &str = "CATALOG_TMDB_ID_OUT_OF_RANGE";
     /// A title identity is required.
     pub const TITLE_IDENTITY_REQUIRED: &str = "CATALOG_TITLE_IDENTITY_REQUIRED";
     /// Movie metadata response missing title was not found.
@@ -887,6 +889,7 @@ pub mod catalog {
         SELECTED_FILE_OUTSIDE_TITLE_S_CANONICAL_MOVIE_FOLDER,
         TVDB_ID_INVALID,
         SMG_ID_OUT_OF_RANGE,
+        TMDB_ID_OUT_OF_RANGE,
         TITLE_IDENTITY_REQUIRED,
         MOVIE_METADATA_RESPONSE_MISSING_TITLE_NOT_FOUND,
         ID_ALREADY_ASSIGNED_TITLE,

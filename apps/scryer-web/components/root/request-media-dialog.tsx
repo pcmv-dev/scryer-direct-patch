@@ -284,9 +284,10 @@ export function RequestMediaDialog({
   const advancedSelected = canRequestMonitorType && monitorType === "ADVANCED";
   const advancedTvdbId = String(result.tvdbId ?? "").trim();
   const advancedSmgId = result.smgId ?? null;
+  const advancedTmdbId = result.tmdbId ?? null;
   const advancedBlocksSubmit =
     advancedSelected &&
-    ((!advancedTvdbId && !advancedSmgId) ||
+    ((!advancedTvdbId && !advancedSmgId && !advancedTmdbId) ||
       monitorSelectionLoading ||
       isMonitorSelectionEmpty(monitorSelection));
   const requestProfileOptions = React.useMemo(() => {
@@ -691,6 +692,7 @@ export function RequestMediaDialog({
               facet={facet}
               smgId={advancedSmgId}
               tvdbId={advancedTvdbId}
+              tmdbId={advancedTmdbId}
               value={monitorSelection}
               onChange={setMonitorSelection}
               onLoadingChange={setMonitorSelectionLoading}

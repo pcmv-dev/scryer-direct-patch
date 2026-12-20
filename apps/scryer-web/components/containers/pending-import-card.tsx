@@ -692,7 +692,11 @@ export const PendingImportCard = React.memo(function PendingImportCard({
                             <span className="text-xs text-muted-foreground">
                               {result.smgId != null
                                 ? `SMG ${result.smgId}`
-                                : `TVDB ${result.tvdbId}`}
+                                : result.tvdbId?.trim()
+                                  ? `TVDB ${result.tvdbId}`
+                                  : result.tmdbId != null
+                                    ? `TMDB ${result.tmdbId}`
+                                    : ""}
                             </span>
                             {alreadyInLibrary ? (
                               <span

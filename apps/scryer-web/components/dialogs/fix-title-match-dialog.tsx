@@ -54,7 +54,9 @@ function metadataResultKey(result: MetadataTvdbSearchItem): string {
     ? `smg:${result.smgId}`
     : result.tvdbId.trim()
       ? `tvdb:${result.tvdbId}`
-      : `name:${result.name}`;
+      : result.tmdbId != null && result.tmdbId > 0
+        ? `tmdb:${result.tmdbId}`
+        : `name:${result.name}`;
 }
 
 export function FixTitleMatchDialog({
@@ -280,7 +282,11 @@ export function FixTitleMatchDialog({
                       <span className="text-xs text-muted-foreground">
                         {result.smgId != null
                           ? `SMG ${result.smgId}`
-                          : `TVDB ${result.tvdbId}`}
+                          : result.tvdbId.trim()
+                            ? `TVDB ${result.tvdbId}`
+                            : result.tmdbId != null
+                              ? `TMDB ${result.tmdbId}`
+                              : ""}
                       </span>
                     </div>
                     {result.status ? (

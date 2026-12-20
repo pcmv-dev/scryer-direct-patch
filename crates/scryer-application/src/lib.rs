@@ -719,7 +719,7 @@ pub use library_scan::{
     DiscoveryContextSnapshotAckResult, DiscoveryContextSnapshotPageResult,
     DiscoveryContextSnapshotStatusResult, DiscoveryContextSnapshotSubmitInput,
     DiscoveryContextSnapshotSubmitResult, DiscoveryDashboardResult, DiscoveryDashboardSection,
-    DiscoveryExternalIdInput, DiscoveryFacet, DiscoveryPublicFeedInput, DiscoveryRatingProvenance,
+    DiscoveryExternalId, DiscoveryExternalIdInput, DiscoveryFacet, DiscoveryPublicFeedInput, DiscoveryRatingProvenance,
     DiscoveryRelatedGroup, DiscoveryRelatedResult, DiscoverySnapshotFacetGroup,
     DiscoverySnapshotFacetValue, DiscoverySubjectInput, DiscoveryTitle, EpisodeArtworkUrls,
     EpisodeMetadata, LibraryDirectoryScanResult, LibraryFile, LibraryFileBatch,

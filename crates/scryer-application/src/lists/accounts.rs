@@ -992,6 +992,18 @@ impl AppUseCase {
         } else {
             self.list_provider_app_config(&protocol_provider).await?
         };
+        if app.is_none()
+            && matches!(
+                protocol_provider.as_str(),
+                "trakt" | "anilist" | "mal" | "simkl"
+            )
+            && self.services.config.smg_gateway_url.is_none()
+        {
+            return Err(refused(
+                refusal::ACCOUNT_AUTH_UNAVAILABLE,
+                "SMG OAuth relay is disabled; configure your own provider OAuth app",
+            ));
+        }
         let state = random_token()?;
         let verifier = random_token()?;
         let challenge = if protocol_provider == "mal" {
@@ -1082,7 +1094,15 @@ impl AppUseCase {
                 ) {
                 origin
             } else {
-                "https://smg.scryer.media".into()
+                self.services
+                    .config
+                    .smg_gateway_url
+                    .as_deref()
+                    .and_then(|raw| {
+                        let url = url::Url::parse(raw).ok()?;
+                        Some(url.origin().ascii_serialization())
+                    })
+                    .unwrap_or(origin)
             },
             expires_at: session.expires_at,
             poll_required: matches!(protocol_provider.as_str(), "plex" | "tmdb"),

@@ -35,23 +35,47 @@ export function buildFixTitleMatchSearchVariables(
   };
 }
 
-export type FixTitleMatchTarget = { smgId?: number; tvdbId?: string };
+export type FixTitleMatchTarget = {
+  smgId?: number;
+  tvdbId?: string;
+  tmdbId?: number;
+};
 
 /**
  * The identity a chosen search result rematches to, for every facet: its SMG
- * title id and/or its TVDB id. The server takes either one alone (for series
- * and anime a TVDB id wins when both are sent). Null when the result carries
- * neither, which is when Apply stays disabled.
+ * title id, TVDB id, and/or TMDB id. The server accepts any positive identity
+ * (for series and anime a TVDB id wins when present). Null when the result
+ * carries none, which is when Apply stays disabled.
  */
 export function fixTitleMatchTarget(
-  result: { smgId?: number | null; tvdbId?: string | null } | null | undefined,
+  result:
+    | {
+        smgId?: number | null;
+        tvdbId?: string | null;
+        tmdbId?: number | null;
+        externalIds?: Array<{ source: string; value: string }>;
+      }
+    | null
+    | undefined,
 ): FixTitleMatchTarget | null {
   if (!result) return null;
   const target: FixTitleMatchTarget = {};
   if (result.smgId != null && result.smgId > 0) target.smgId = result.smgId;
   const tvdbId = result.tvdbId?.trim();
   if (tvdbId) target.tvdbId = tvdbId;
-  return target.smgId === undefined && target.tvdbId === undefined
+  const rawTmdbId =
+    result.tmdbId != null
+      ? result.tmdbId
+      : (() => {
+          const fromExt = result.externalIds?.find(
+            (entry) => entry.source.toLowerCase() === "tmdb",
+          )?.value;
+          return fromExt ? Number(fromExt) : Number.NaN;
+        })();
+  if (Number.isInteger(rawTmdbId) && rawTmdbId > 0) target.tmdbId = rawTmdbId;
+  return target.smgId === undefined &&
+    target.tvdbId === undefined &&
+    target.tmdbId === undefined
     ? null
     : target;
 }

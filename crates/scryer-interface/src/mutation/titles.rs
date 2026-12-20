@@ -820,7 +820,13 @@ impl TitleMutations {
         let actor = actor_from_ctx(ctx)?;
         let title_id = input.title_id.to_string();
         let result = app
-            .fix_title_match(&actor, &title_id, input.tvdb_id.as_deref(), input.smg_id)
+            .fix_title_match(
+                &actor,
+                &title_id,
+                input.tvdb_id.as_deref(),
+                input.smg_id,
+                input.tmdb_id,
+            )
             .await
             .map_err(to_gql_error)?;
 

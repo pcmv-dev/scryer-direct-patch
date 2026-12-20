@@ -165,6 +165,8 @@ type MonitorSelectionPickerProps = {
   /** The series' SMG title id; preferred over the TVDB id when present. */
   smgId?: number | null;
   tvdbId: string;
+  /** Optional TMDB series id fallback when neither SMG nor TVDB ID is present. */
+  tmdbId?: number | null;
   value: MonitorSelectionDraft;
   onChange: (value: MonitorSelectionDraft) => void;
   onLoadingChange?: (loading: boolean) => void;
@@ -183,6 +185,7 @@ export function MonitorSelectionPicker({
   facet,
   smgId,
   tvdbId,
+  tmdbId,
   value,
   onChange,
   onLoadingChange,
@@ -195,12 +198,15 @@ export function MonitorSelectionPicker({
   const client = useClient();
   const normalizedTvdbId = tvdbId.trim();
   const normalizedSmgId = smgId != null && smgId > 0 ? smgId : null;
-  // A TMDB-primary series has no TVDB id: its SMG title id identifies it.
+  const normalizedTmdbId = tmdbId != null && tmdbId > 0 ? tmdbId : null;
+  // A TMDB-primary series has no TVDB id: fall back to SMG or TMDB id.
   const seriesIdentityKey = normalizedSmgId
     ? `smg:${normalizedSmgId}`
     : normalizedTvdbId
       ? `tvdb:${normalizedTvdbId}`
-      : "";
+      : normalizedTmdbId
+        ? `tmdb:${normalizedTmdbId}`
+        : "";
   const [choices, setChoices] = React.useState<SeriesMonitorChoices | null>(
     null,
   );
@@ -247,10 +253,10 @@ export function MonitorSelectionPicker({
       const { data, error } = await client
         .query(metadataSeriesQuery, {
           input: {
-            // Both ids go: the backend reads the SMG id first and still
-            // resolves by TVDB id when SMG reports that id missing.
+            // Send all available identities so the backend picks the best match.
             smgId: normalizedSmgId ?? undefined,
             tvdbId: normalizedTvdbId || undefined,
+            tmdbId: normalizedTmdbId ?? undefined,
             includeEpisodes: false,
             language,
           },

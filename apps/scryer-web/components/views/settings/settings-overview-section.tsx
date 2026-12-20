@@ -290,29 +290,6 @@ export function SettingsOverviewSection({
               />
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <Label>{t("settings.personalizedDiscoveryLabel")}</Label>
-                <InfoHelp
-                  text={t("settings.personalizedDiscoveryHelp")}
-                  ariaLabel={t("settings.personalizedDiscoveryLabel")}
-                />
-              </div>
-              <SettingsToggleSwitch
-                checked={generalSettings.personalizedDiscoveryEnabled}
-                ariaLabel={t("settings.personalizedDiscoveryLabel")}
-                disabled={generalSaving}
-                onChange={(nextValue) => {
-                  updateGeneralSettings({
-                    personalizedDiscoveryEnabled: nextValue,
-                  });
-                  onGeneralSettingsCommit({
-                    personalizedDiscoveryEnabled: nextValue,
-                  });
-                }}
-              />
-            </div>
-
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex min-w-0 items-center gap-1.5">
                 <Label>{t("settings.disabledFacetsLabel")}</Label>

@@ -1557,10 +1557,12 @@ pub struct SetPrimaryMovieFileInput {
 pub struct FixTitleMatchInput {
     /// Title identity to rematch.
     pub title_id: ID,
-    /// TVDB identity to associate with the title. Required for Series and Anime.
+    /// TVDB identity to associate with the title. Required for Series and Anime unless `smgId` or `tmdbId` is provided.
     pub tvdb_id: Option<String>,
     /// SMG canonical movie title ID to associate with a Movie title.
     pub smg_id: Option<i64>,
+    /// TMDB identity to associate with the title when neither TVDB nor SMG ID is provided.
+    pub tmdb_id: Option<i64>,
 }
 
 #[derive(InputObject, Clone)]

@@ -45,7 +45,7 @@ test("Fix Match dialog identity is stable across equivalent title objects", () =
   );
 });
 
-test("Fix Match applies a result that has an SMG id, a TVDB id or both", () => {
+test("Fix Match applies a result that has an SMG id, a TVDB id, a TMDB id, or combinations", () => {
   assert.deepEqual(fixTitleMatchTarget({ smgId: 4101, tvdbId: "" }), {
     smgId: 4101,
   });
@@ -56,6 +56,18 @@ test("Fix Match applies a result that has an SMG id, a TVDB id or both", () => {
     smgId: 4101,
     tvdbId: "72001",
   });
+  assert.deepEqual(
+    fixTitleMatchTarget({ smgId: null, tvdbId: "", tmdbId: 438631 }),
+    { tmdbId: 438631 },
+  );
+  assert.deepEqual(
+    fixTitleMatchTarget({
+      smgId: null,
+      tvdbId: "",
+      externalIds: [{ source: "tmdb", value: "438631" }],
+    }),
+    { tmdbId: 438631 },
+  );
 });
 
 test("Fix Match cannot apply a result without a usable identity", () => {

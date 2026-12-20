@@ -8932,13 +8932,17 @@ input FixTitleMatchInput {
 	"""
 	titleId: ID!
 	"""
-	TVDB identity to associate with the title. Required for Series and Anime.
+	TVDB identity to associate with the title. Required for Series and Anime unless `smgId` or `tmdbId` is provided.
 	"""
 	tvdbId: String
 	"""
 	SMG canonical movie title ID to associate with a Movie title.
 	"""
 	smgId: Int
+	"""
+	TMDB identity to associate with the title when neither TVDB nor SMG ID is provided.
+	"""
+	tmdbId: Int
 }
 
 """

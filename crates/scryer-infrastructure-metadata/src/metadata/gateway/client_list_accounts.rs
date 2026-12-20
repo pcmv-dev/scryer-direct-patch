@@ -40,7 +40,7 @@ const RETRY_AFTER_CAP: Duration = Duration::from_hours(24);
 /// Uses the existing instance enrollment for relay requests. Provider URLs are
 /// protocol constants; operator configuration supplies app credentials only.
 pub struct HttpListAccountAuthGateway {
-    gateway: Arc<MetadataGatewayClient>,
+    gateway: Option<Arc<MetadataGatewayClient>>,
     http: Client,
     inflight: tokio::sync::Semaphore,
     endpoints: Endpoints,
@@ -76,6 +76,20 @@ impl HttpListAccountAuthGateway {
 
     pub fn new_with_client_identifier(
         gateway: Arc<MetadataGatewayClient>,
+        client_identifier: String,
+    ) -> AppResult<Self> {
+        Self::build(Some(gateway), client_identifier)
+    }
+
+    /// Direct-only constructor with no SMG relay backing. Direct Plex/TMDB
+    /// linking and operator-supplied OAuth apps continue to work; relayed
+    /// provider flows fail immediately with `instance_auth_unavailable`.
+    pub fn new_direct_only(client_identifier: String) -> AppResult<Self> {
+        Self::build(None, client_identifier)
+    }
+
+    fn build(
+        gateway: Option<Arc<MetadataGatewayClient>>,
         client_identifier: String,
     ) -> AppResult<Self> {
         require_value(&client_identifier, 512)?;
@@ -184,8 +198,11 @@ impl HttpListAccountAuthGateway {
         if body.len() > REQUEST_LIMIT {
             return Err(failure("invalid_request"));
         }
-        let (_, auth) = self
+        let gateway = self
             .gateway
+            .as_ref()
+            .ok_or_else(|| failure("instance_auth_unavailable"))?;
+        let (_, auth) = gateway
             .get_http_client()
             .await
             .map_err(|_| failure("instance_auth_unavailable"))?;

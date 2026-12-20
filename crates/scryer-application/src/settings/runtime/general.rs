@@ -373,6 +373,14 @@ impl AppUseCase {
     /// gateway and serving personalized discovery rows. This is the single
     /// place the default lives.
     pub async fn personalized_discovery_enabled(&self) -> AppResult<bool> {
+        if !self
+            .services
+            .library
+            .metadata_gateway
+            .supports_personalized_discovery()
+        {
+            return Ok(false);
+        }
         Ok(self
             .read_setting_bool_value(DISCOVERY_PERSONALIZED_ENABLED_KEY, None)
             .await?
