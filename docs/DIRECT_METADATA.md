@@ -1,6 +1,6 @@
 # Direct Metadata Fork & Patcher Guide
 
-This fork (`pcmv-dev/scryer`) replaces Scryer's closed-source central metadata gateway (**SMG**) with direct, bring-your-own-key (**BYOK**) clients so your instance never depends on or uploads library state to `smg.scryer.media`.
+This fork (`pcmv-dev/scryer-direct-patch`) replaces Scryer's closed-source central metadata gateway (**SMG**) with direct, bring-your-own-key (**BYOK**) clients so your instance never depends on or uploads library state to `smg.scryer.media`.
 
 ## What This Fork Changes
 

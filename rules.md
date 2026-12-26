@@ -1,6 +1,6 @@
 # Scryer (Self-Hosted / Direct-Metadata Fork)
 
-Fork of [`scryer-media/scryer`](https://github.com/scryer-media/scryer) (`pcmv-dev/scryer`).
+Fork of [`scryer-media/scryer`](https://github.com/scryer-media/scryer) (`pcmv-dev/scryer-direct-patch`).
 
 ## Purpose of This Fork
 Upstream Scryer routes all metadata search, title/episode hydration, and discovery through a closed-source central server (`https://smg.scryer.media/graphql`, SMG), and uploads your library catalog to SMG by default for Personalized Discovery.
@@ -12,7 +12,7 @@ This fork removes the central single point of failure and telemetry:
 ## Repository & Workflow Rules
 - **Upstream repo rules also apply:** Read [`AGENTS.md`](./AGENTS.md) and [`ARCHITECTURE.md`](./ARCHITECTURE.md) before modifying Rust or web code.
 - **Git (agents handle all git work):**
-  - `origin`: `https://github.com/pcmv-dev/scryer.git`
+  - `origin`: `https://github.com/pcmv-dev/scryer-direct-patch.git`
   - `upstream`: `https://github.com/scryer-media/scryer.git`
   - Work on feature branches (`feat/...` or `fix/...`), commit locally, and leave `main` clean. Push to `origin` only when explicitly requested.
 - **Source vs. Production:** Nothing runs in production from the source checkout. Build/install artifacts go to the target host (e.g., Docker image or local binary), never symlinked back into the source tree.
