@@ -1,3 +1,11 @@
+> **Direct-Metadata Fork (`pcmv-dev/scryer`)**
+>
+> This fork replaces Scryer's central metadata gateway (SMG) and Personalized Discovery telemetry with direct BYOK clients for **TMDB v3**, **TVDB v4**, and **Fribb `anime-lists`**.
+>
+> - Required env vars: `TMDB_API_KEY` (or `TMDB_READ_ACCESS_TOKEN`) and `TVDB_API_KEY`
+> - Upgrade / Patcher & build guide: [docs/DIRECT_METADATA.md](docs/DIRECT_METADATA.md)
+> - Patcher script: [scripts/apply-direct-patch.sh](scripts/apply-direct-patch.sh)
+
 <p align="center">
   <a href="https://github.com/scryer-media/scryer/releases"><img src="https://img.shields.io/github/v/release/scryer-media/scryer" alt="Release" /></a>
   <a href="https://github.com/scryer-media/scryer/pkgs/container/scryer"><img src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2Fscryer-media%2Fscryer%2Fpkgs%2Fcontainer%2Fscryer&search=Total%20downloads%3C%2Fspan%3E%5Cs*%3Ch3%20title%3D%22%5Cd%2B%22%3E(%5B%5E%3C%5D%2B)%3C&replace=%241&label=pulls&logo=docker&logoColor=white" alt="Docker pulls" /></a>
