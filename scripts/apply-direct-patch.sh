@@ -68,6 +68,15 @@ EOF
   exit 1
 fi
 
+# Second local patch: watch sync passes over Plex history of removed media.
+# Drop it once upstream stops failing the whole read on such rows.
+PLEX_FIX_COMMIT="12821456a"
+echo "Cherry-picking Plex watch-history fix $PLEX_FIX_COMMIT..."
+if ! git cherry-pick "$PLEX_FIX_COMMIT"; then
+  echo "Resolve the conflict(s), then run: git cherry-pick --continue" >&2
+  exit 1
+fi
+
 cat <<EOF
 
 Patch applied cleanly to '${BRANCH_NAME}'.

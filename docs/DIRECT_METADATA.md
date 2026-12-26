@@ -63,6 +63,10 @@ cargo test -p scryer-infrastructure-metadata direct
 
 If you fix any trait or struct drift, fold the fix into the patch commit (`git commit --amend --no-edit`) so the patch stays a single clean commit for the next release.
 
+## Second Patch: Plex Watch History (`12821456a`)
+
+Plex keeps the history of removed media without a `ratingKey`, and upstream fails the whole audience read on one such row. The patch passes those rows over. The patcher cherry-picks it after the direct-metadata commit. Test and build the Docker image using the instructions below.
+
 ## Building the Static Musl Docker Image
 
 1. **Build the web UI** (embedded into the Rust binary via `SCRYER_EMBED_UI_DIR`):
