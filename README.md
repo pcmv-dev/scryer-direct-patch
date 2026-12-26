@@ -1,4 +1,4 @@
-> **Direct-Metadata Fork (`pcmv-dev/scryer`)**
+> **Direct-Metadata Fork (`pcmv-dev/scryer-direct-patch`)**
 >
 > This fork replaces Scryer's central metadata gateway (SMG) and Personalized Discovery telemetry with direct BYOK clients for **TMDB v3**, **TVDB v4**, and **Fribb `anime-lists`**.
 >
